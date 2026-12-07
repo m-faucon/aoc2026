@@ -1,6 +1,6 @@
 (ns aoc2026.day06
   (:require
-   [aoc2026.util :as util]
+   [aoc2026.util :as u]
    [clojure.string :as str]))
 
 (defn parse
@@ -16,7 +16,7 @@
                {})))
 
 (comment
-  (def i (parse (util/slurp-input)))
+  (def i (parse (u/slurp-input)))
   ;; This is coherent with a full grid
   (->> i (map (comp count val)) frequencies)
   {4 1521, 3 156, 2 4}
@@ -46,9 +46,6 @@
      :right-of-topleft right-of-topleft
      :down-of-topleft down-of-topleft}))
 
-(defn v+ [u v] (mapv + u v))
-(defn v- [u v] (mapv - u v))
-
 (def down [1 0])
 (def right [0 1])
 
@@ -63,17 +60,17 @@
                      (if (< (u 0) (v 0))
                        [u v]
                        [v u])]
-                 (assert (= (v+ right-neighb down)
-                            (v+ down-neighb right))
+                 (assert (= (u/v+ right-neighb down)
+                            (u/v+ down-neighb right))
                          "incoherent 2 neighbours")
-                 (v+ right-neighb down))
+                 (u/v+ right-neighb down))
                1
                (let [[y x :as neighb] (first known-neighbours)]
                  (assert (or (zero? x) (zero? y))
                          "not an edge single neighbour")
                  (if (zero? x)
-                   (v+ neighb down)
-                   (v+ neighb right)))
+                   (u/v+ neighb down)
+                   (u/v+ neighb right)))
                (assert false "not 1 or 2 neighbours"))]
     (assert (not (positions id)) "shouldn't need to assign a node twice")
     (assoc positions id tile)))
@@ -95,7 +92,7 @@
           (recur new-positions new-front))))))
 
 (comment
-  (let [graph (parse (util/slurp-input))
+  (let [graph (parse (u/slurp-input))
         n (int (Math/sqrt (count graph)))
         middle (-> n dec (/ 2))]
     (->> (place-all graph)
@@ -146,13 +143,13 @@
 (defn admissible-transform+translate
   [mine targets f]
   (let [applied (mapv f mine)
-        translation (v- (first targets)
-                        (first applied))
-        translated (mapv (partial v+ translation) applied)]
+        translation (u/v- (first targets)
+                          (first applied))
+        translated (mapv (partial u/v+ translation) applied)]
     (when (= translated targets)
       [f translation])))
 
-(let [graph (parse (util/slurp-input))
+(let [graph (parse (u/slurp-input))
       n (int (Math/sqrt (count graph)))
       middle (-> n dec (/ 2))
       base (place-all graph)
@@ -165,4 +162,4 @@
             transforms)]
   (assert (= 1 (count admissible-transforms+translate))
           "found several candidate transforms")
-  (-> (base 2026) f (v+ t)))
+  (-> (base 2026) f (u/v+ t)))

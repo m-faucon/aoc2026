@@ -11,3 +11,6 @@
 (defn slurp-input
   []
   (slurp (str "input/day" (day))))
+
+(defn v+ [u v] (mapv + u v))
+(defn v- [u v] (mapv - u v))
